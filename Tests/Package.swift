@@ -15,7 +15,7 @@ let package = Package(
     ],
     dependencies: [
         .package(url: "https://github.com/swift-lco/Errors.git", branch: "master"),
-        .package(url: "https://github.com/swift-tooling/Testing.git", branch: "master"),
+        .package(url: "https://github.com/swift-tooling/TestFlows.git", branch: "master"),
         .package(path: ".."),
     ],
     targets: [
@@ -25,7 +25,7 @@ let package = Package(
             dependencies: [
                 .product(name: "SQLite", package: "SQLite"),
                 .product(name: "Errors", package: "Errors"),
-                .product(name: "Testing", package: "Testing"),
+                .product(name: "TestFlows", package: "TestFlows"),
             ]
         ),
     ]

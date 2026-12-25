@@ -1,27 +1,12 @@
 import Errors
 import Foundation
 import SQLite
-import Testing
-
-private enum SQLiteTestingFailure: Error {
-    case failed
-}
+import TestFlows
 
 @main
 struct SQLiteTestingMain {
-    static func main() async throws {
-        let reporter = PlainTextTestReporter(
-            output: ClosureTestTextOutput { text in
-                FileHandle.standardOutput.write(Data(text.utf8))
-            }
-        )
-        let result = await TestRunner.run(
-            SQLiteTestSuite.suite,
-            sink: reporter
-        )
-        if result.isFailure {
-            throw SQLiteTestingFailure.failed
-        }
+    static func main() async {
+        await TestFlowCLI.run(SQLiteTestSuite.suite)
     }
 }
 
@@ -88,7 +73,7 @@ enum SQLiteTests {
         let database = try SQLiteDatabase(path: ":memory:")
         do {
             _ = try database.query("SELECT * FROM missing")
-            throw TestFlowAssertionFailure(label: "error", message: "expected a failure")
+            throw TestAssertionFailure(label: "error", message: "expected a failure")
         } catch let error as SQLiteError {
             try Expect.true(error.message.contains("missing"), "Names the table")
             let report = error.report
@@ -100,7 +85,7 @@ enum SQLiteTests {
         try database.execute("INSERT INTO unique_names VALUES ('a')")
         do {
             try database.execute("INSERT INTO unique_names VALUES ('a')")
-            throw TestFlowAssertionFailure(label: "constraint", message: "expected a failure")
+            throw TestAssertionFailure(label: "constraint", message: "expected a failure")
         } catch let error as SQLiteError {
             try Expect.equal(error.errorIdentity.raw, "sqlite.constraint_failed", "A constraint failure is named by its primary code")
             try Expect.equal(error.errorDisposition, .invalid_input, "A constraint failure means the input must change")
